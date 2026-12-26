@@ -104,8 +104,6 @@ def alert(title, message):
 def save(url):
     video = add("downloadurl", WFURL=text(url))
     add("savetocameraroll", WFInput=ref(video))
-    add("notification", WFNotificationActionTitle=NAME,
-        WFNotificationActionBody="Saved to Photos", WFNotificationActionSound=False)
 
 
 # --- The shortcut itself ---------------------------------------------------
@@ -128,6 +126,8 @@ with if_has_value(post_id) as has_id:
         # The API's "url" is already the highest-bitrate MP4 (GIFs included).
         with for_each(var("Videos")):
             save(get_key(var("Repeat Item"), "url"))
+        # Signal success without leaving anything in Notification Center.
+        add("vibrate")
 
         has_videos.otherwise()
         alert("No video found", "The post has no video, or it is private, "
